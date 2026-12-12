@@ -1,0 +1,87 @@
+/* Anrufe: the setup screen (/einrichten). Builds on stil.css. Works in the big window and in the
+   narrow side tab. */
+body.einr{max-width:780px;margin:0 auto;padding:0 20px 96px}
+.e-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:18px 0 10px;border-bottom:2px solid var(--tinte)}
+.e-titel{font:700 26px/1.1 var(--din)}
+.e-zu{font-size:14px;white-space:nowrap}
+
+.e-schritte{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.e-schritte button{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--linie);background:transparent;color:var(--blei);border-radius:3px;padding:5px 10px;font:600 14px var(--text);cursor:pointer}
+.e-schritte button .nr{font:700 13px var(--din);font-variant-numeric:tabular-nums}
+.e-schritte button.ok .nr::after{content:" ✓";color:var(--gruen)}
+.e-schritte button.akt{border-color:var(--tinte);background:var(--tinte);color:var(--papier)}
+.e-schritte button.akt.ok .nr::after{color:var(--marker)}
+
+.e-meld{margin:12px 0 0;padding:8px 11px;border-left:3px solid var(--gruen);background:var(--feld);font-size:15px}
+.e-meld.fehler{border-left-color:var(--rot)}
+
+body.einr h1{font:700 24px/1.15 var(--din);margin:22px 0 4px;text-wrap:balance}
+body.einr .einl{color:var(--blei);margin:0 0 16px;max-width:62ch}
+body.einr label.f{display:block;margin:14px 0 0;font:600 13.5px var(--text);color:var(--druck)}
+body.einr label.f small{display:block;font-weight:400;color:var(--blei);margin-top:1px}
+body.einr input[type=text],body.einr input[type=password],body.einr select,body.einr textarea{
+  display:block;width:100%;margin-top:5px;border:1.5px solid var(--linie);border-radius:3px;background:var(--feld);
+  color:var(--tinte);font:16px/1.4 var(--text);padding:8px 10px}
+body.einr textarea{min-height:92px;resize:vertical}
+body.einr textarea.gross{min-height:230px}
+body.einr input:focus,body.einr select:focus,body.einr textarea:focus{outline:2px solid var(--druck);outline-offset:0;border-color:var(--druck)}
+.e-zwei{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.e-bsp{border:1.5px solid var(--gelb);background:#fff8e0;border-radius:3px;padding:8px 11px;margin:0 0 6px;font-size:14.5px}
+.e-info{border-left:3px solid var(--druck);padding:2px 0 2px 11px;margin:14px 0;font-size:14.5px;color:var(--tinte)}
+.e-info p{margin:0 0 6px}
+.e-zaehler{font-size:13px;color:var(--blei);margin-top:5px}
+.e-zaehler.viel{color:var(--rot);font-weight:600}
+
+.e-auf{margin-top:14px;font-size:14px}
+.e-auf summary{cursor:pointer;color:var(--druck)}
+.e-auf pre{white-space:pre-wrap;font:13.5px/1.45 var(--text);color:var(--blei);background:var(--feld);border:1px solid var(--linie);border-radius:3px;padding:10px 12px;margin:8px 0 0}
+
+/* rows: script lines and objection cards */
+.e-zeile{border:1.5px solid var(--linie);border-radius:3px;background:var(--feld);padding:10px 12px 12px;margin:10px 0}
+.e-zeile .kopf{display:flex;align-items:center;gap:8px}
+.e-zeile .kopf .nr{font:700 15px var(--din);color:var(--druck);flex:none;min-width:22px}
+.e-zeile .kopf input{margin-top:0!important;font-weight:600!important}
+.e-zeile .werk{display:flex;gap:2px;flex:none}
+.e-zeile .werk button{border:0;background:transparent;color:var(--blei);font-size:17px;line-height:1;padding:5px 6px;border-radius:3px;cursor:pointer}
+.e-zeile .werk button:hover{background:var(--tisch);color:var(--tinte)}
+.e-zeile .werk button:disabled{opacity:.3;cursor:default}
+.e-zeile textarea{min-height:62px}
+.e-zeile label.f{margin-top:9px}
+.e-reihe{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+
+/* documents */
+.e-liste{list-style:none;margin:10px 0 0;padding:0}
+.e-liste li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--linie);font-size:15px}
+.e-liste li span.g{color:var(--blei);font-size:13px;white-space:nowrap}
+.e-liste li button{border:0;background:transparent;color:var(--rot);font-size:13.5px;cursor:pointer;padding:3px 0}
+.e-datei{display:inline-flex;align-items:center;gap:8px;border:1.5px dashed var(--druck);border-radius:3px;padding:9px 14px;color:var(--druck);font:600 15px var(--text);cursor:pointer;background:transparent}
+.e-datei input{position:absolute;width:1px;height:1px;opacity:0}
+.e-datei:focus-within{outline:2px solid var(--druck);outline-offset:2px}
+
+.e-status{display:flex;align-items:center;gap:8px;font-weight:600;margin:10px 0}
+.e-status::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--grau);flex:none}
+.e-status.ok::before{background:var(--gruen)}
+.e-status.fehlt::before{background:var(--gelb)}
+.e-probe{border:1.5px solid var(--druck);border-radius:3px;background:var(--feld);padding:10px 12px;margin-top:12px}
+.e-probe .k{font-size:13.5px;color:var(--blei)}
+.e-probe .t{font:700 18px/1.3 var(--text);margin-top:4px}
+.e-probe .z{font-size:13px;color:var(--blei);margin-top:6px}
+.e-pruef{list-style:none;margin:8px 0 0;padding:0}
+.e-pruef li{display:flex;gap:9px;padding:5px 0;font-size:15px}
+.e-pruef li::before{content:"○";color:var(--grau);flex:none}
+.e-pruef li.ok::before{content:"✓";color:var(--gruen);font-weight:700}
+
+.e-fuss{position:fixed;left:0;right:0;bottom:0;background:var(--papier);border-top:2px solid var(--tinte);padding:10px 20px}
+.e-fuss .in{max-width:740px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.e-fuss .btn{min-height:42px;padding:8px 18px}
+kbd{font:600 13px var(--text);border:1px solid var(--linie);border-bottom-width:2px;border-radius:3px;padding:1px 5px;background:var(--feld)}
+
+@media (max-width:520px){
+  body.einr{padding:0 12px 92px}
+  .e-titel{font-size:21px}
+  .e-zwei{grid-template-columns:1fr}
+  .e-schritte button .wort{display:none}
+  .e-schritte button.akt .wort{display:inline}
+  body.einr h1{font-size:21px}
+  .e-fuss{padding:8px 12px}
+}

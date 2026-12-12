@@ -11,6 +11,9 @@
 //
 // Build:  swiftc -O hoeren.swift -o hoeren
 // Use:    ./hoeren [--stille 4] [--max 120] [--sprache en-US] [--geraet "Name"] [--liste]
+//         ./hoeren --quelle system --app de.placetel.phone.osx   audio that one app plays (the other side of a call)
+//         ./hoeren --quelle system --app alle                    everything the Mac plays (for testing)
+//         --quelle system needs macOS 14.2+ and the "System Audio Recording" permission.
 //         --sprache is a BCP-47 tag (en-US, de-DE, es-ES ...); the server passes "sprache" from einstellungen.json.
 //
 // The audio never leaves the Mac. No network in the transcription path.
@@ -40,6 +43,8 @@ var maxSek: Double = 120
 var geraetName: String? = nil
 var sprache = "en-US"
 var nurListe = false
+var quelle = "mikro"
+var appKennung = "alle"
 var args = Array(CommandLine.arguments.dropFirst())
 while !args.isEmpty {
     let a = args.removeFirst()
@@ -49,6 +54,8 @@ while !args.isEmpty {
     case "--geraet": geraetName = args.isEmpty ? nil : args.removeFirst()
     case "--sprache": sprache = args.isEmpty ? "en-US" : args.removeFirst()
     case "--liste": nurListe = true
+    case "--quelle": quelle = args.isEmpty ? "mikro" : args.removeFirst()
+    case "--app": appKennung = args.isEmpty ? "alle" : args.removeFirst()
     default: break
     }
 }
@@ -146,6 +153,143 @@ final class Pegel: @unchecked Sendable {
 }
 let pegel = Pegel()
 
+// ---------- CoreAudio: process tap (what one app plays) ----------
+func cfText(_ id: AudioObjectID, _ sel: AudioObjectPropertySelector) -> String? {
+    var a = AudioObjectPropertyAddress(mSelector: sel, mScope: kAudioObjectPropertyScopeGlobal,
+                                       mElement: kAudioObjectPropertyElementMain)
+    var cf: Unmanaged<CFString>? = nil
+    var g = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
+    let st = withUnsafeMutablePointer(to: &cf) { AudioObjectGetPropertyData(id, &a, 0, nil, &g, $0) }
+    guard st == noErr, let c = cf else { return nil }
+    return c.takeRetainedValue() as String
+}
+
+/// Audio process objects whose bundle id starts with `kennung` (helper processes included).
+func prozessObjekte(_ kennung: String) -> [AudioObjectID] {
+    var addr = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyProcessObjectList,
+                                          mScope: kAudioObjectPropertyScopeGlobal,
+                                          mElement: kAudioObjectPropertyElementMain)
+    var size: UInt32 = 0
+    guard AudioObjectGetPropertyDataSize(AudioObjectID(kAudioObjectSystemObject), &addr, 0, nil, &size) == noErr else { return [] }
+    var ids = [AudioObjectID](repeating: 0, count: Int(size) / MemoryLayout<AudioObjectID>.size)
+    guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &addr, 0, nil, &size, &ids) == noErr else { return [] }
+    let k = kennung.lowercased()
+    return ids.filter { (cfText($0, kAudioProcessPropertyBundleID) ?? "").lowercased().hasPrefix(k) }
+}
+
+func standardAusgabeUID() -> String? {
+    var addr = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultSystemOutputDevice,
+                                          mScope: kAudioObjectPropertyScopeGlobal,
+                                          mElement: kAudioObjectPropertyElementMain)
+    var id: AudioDeviceID = 0
+    var size = UInt32(MemoryLayout<AudioDeviceID>.size)
+    guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &addr, 0, nil, &size, &id) == noErr else { return nil }
+    return cfText(id, kAudioDevicePropertyDeviceUID)
+}
+
+/// Converts incoming buffers to the analyzer format, measures the level, feeds the transcriber.
+final class Speiser: @unchecked Sendable {
+    let ziel: AVAudioFormat
+    let cont: AsyncStream<AnalyzerInput>.Continuation
+    private var conv: AVAudioConverter? = nil
+    private var quellFmt: AVAudioFormat? = nil
+    init(ziel: AVAudioFormat, cont: AsyncStream<AnalyzerInput>.Continuation) { self.ziel = ziel; self.cont = cont }
+    func gib(_ buf: AVAudioPCMBuffer) {
+        guard buf.frameLength > 0 else { return }
+        if let ch = buf.floatChannelData {
+            var sum: Float = 0
+            let n = Int(buf.frameLength)
+            for i in 0..<n { let v = ch[0][i]; sum += v * v }
+            let rms = sqrt(sum / Float(n))
+            pegel.melde(Double(20 * log10(max(rms, 1e-7))), Date())
+        }
+        if conv == nil || quellFmt != buf.format {
+            quellFmt = buf.format
+            conv = AVAudioConverter(from: buf.format, to: ziel)
+        }
+        guard let c = conv else { return }
+        let ratio = ziel.sampleRate / buf.format.sampleRate
+        let cap = AVAudioFrameCount(Double(buf.frameLength) * ratio) + 32
+        guard let out = AVAudioPCMBuffer(pcmFormat: ziel, frameCapacity: cap) else { return }
+        var err: NSError? = nil
+        var verbraucht = false
+        let st = c.convert(to: out, error: &err) { _, status in
+            if verbraucht { status.pointee = .noDataNow; return nil }
+            verbraucht = true
+            status.pointee = .haveData
+            return buf
+        }
+        if st != .error, out.frameLength > 0 { cont.yield(AnalyzerInput(buffer: out)) }
+    }
+}
+
+/// Starts a tap on the audio one app plays. Returns the name shown as "device" and a cleanup closure.
+@available(macOS 14.2, *)
+func systemTapStarten(_ kennung: String, _ speiser: Speiser) -> (String, () -> Void) {
+    let desc: CATapDescription
+    var anzeige = "Everything the Mac plays"
+    if kennung.lowercased() == "alle" {
+        desc = CATapDescription(stereoGlobalTapButExcludeProcesses: [])
+    } else {
+        let procs = prozessObjekte(kennung)
+        if procs.isEmpty { fehler("No running app with audio matches '\(kennung)'. Is it open?") }
+        desc = CATapDescription(stereoMixdownOfProcesses: procs)
+        anzeige = "App audio: \(kennung)"
+    }
+    desc.uuid = UUID()
+    desc.name = "hoeren-tap"
+    desc.isPrivate = true
+    desc.muteBehavior = .unmuted          // you still hear the call
+    var tapID = AudioObjectID(kAudioObjectUnknown)
+    var st = AudioHardwareCreateProcessTap(desc, &tapID)
+    if st != noErr { fehler("Cannot tap app audio (\(st)). Allow it under System Settings > Privacy & Security > Screen & System Audio Recording.") }
+
+    var fa = AudioObjectPropertyAddress(mSelector: kAudioTapPropertyFormat, mScope: kAudioObjectPropertyScopeGlobal,
+                                        mElement: kAudioObjectPropertyElementMain)
+    var asbd = AudioStreamBasicDescription()
+    var fg = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
+    st = AudioObjectGetPropertyData(tapID, &fa, 0, nil, &fg, &asbd)
+    guard st == noErr, let tapFmt = AVAudioFormat(streamDescription: &asbd) else {
+        AudioHardwareDestroyProcessTap(tapID)
+        fehler("Cannot read the tap format (\(st))")
+    }
+
+    var agg: [String: Any] = [
+        kAudioAggregateDeviceNameKey: "hoeren-aggregat",
+        kAudioAggregateDeviceUIDKey: UUID().uuidString,
+        kAudioAggregateDeviceIsPrivateKey: true,
+        kAudioAggregateDeviceIsStackedKey: false,
+        kAudioAggregateDeviceTapAutoStartKey: true,
+        kAudioAggregateDeviceTapListKey: [[kAudioSubTapDriftCompensationKey: true,
+                                           kAudioSubTapUIDKey: desc.uuid.uuidString]],
+    ]
+    if let aus = standardAusgabeUID() {
+        agg[kAudioAggregateDeviceMainSubDeviceKey] = aus
+        agg[kAudioAggregateDeviceSubDeviceListKey] = [[kAudioSubDeviceUIDKey: aus]]
+    }
+    var aggID = AudioObjectID(kAudioObjectUnknown)
+    st = AudioHardwareCreateAggregateDevice(agg as CFDictionary, &aggID)
+    if st != noErr { AudioHardwareDestroyProcessTap(tapID); fehler("Cannot create the capture device (\(st))") }
+
+    var procID: AudioDeviceIOProcID? = nil
+    let q = DispatchQueue(label: "hoeren.tap")
+    st = AudioDeviceCreateIOProcIDWithBlock(&procID, aggID, q) { _, eingabe, _, _, _ in
+        guard let buf = AVAudioPCMBuffer(pcmFormat: tapFmt, bufferListNoCopy: eingabe, deallocator: nil) else { return }
+        speiser.gib(buf)   // converted (copied) before the callback returns
+    }
+    if st == noErr { st = AudioDeviceStart(aggID, procID) }
+    if st != noErr {
+        AudioHardwareDestroyAggregateDevice(aggID); AudioHardwareDestroyProcessTap(tapID)
+        fehler("App audio does not start (\(st))")
+    }
+    return (anzeige, {
+        AudioDeviceStop(aggID, procID)
+        if let p = procID { AudioDeviceDestroyIOProcID(aggID, p) }
+        AudioHardwareDestroyAggregateDevice(aggID)
+        AudioHardwareDestroyProcessTap(tapID)
+    })
+}
+
 // ---------- Main ----------
 @available(macOS 26.0, *)
 func lauf() async {
@@ -159,84 +303,64 @@ func lauf() async {
         fehler("No audio format for SpeechTranscriber. Is the speech pack for \(locale.identifier) installed?")
     }
 
-    // ask for mic access properly instead of hanging on the input
-    switch AVCaptureDevice.authorizationStatus(for: .audio) {
-    case .authorized: break
-    case .notDetermined:
-        zeile(["t": "hinweis", "text": "Microphone access: please allow it in the macOS dialog"])
-        let ok = await withCheckedContinuation { (c: CheckedContinuation<Bool, Never>) in
-            AVCaptureDevice.requestAccess(for: .audio) { c.resume(returning: $0) }
-        }
-        if !ok { fehler("Microphone denied. System Settings > Privacy & Security > Microphone: allow Terminal.") }
-    default:
-        fehler("Microphone denied. System Settings > Privacy & Security > Microphone: allow Terminal.")
-    }
-
-    let engine = AVAudioEngine()
-    let input = engine.inputNode
-
-    // pick a device (optional)
-    var geraetText = "Default input"
-    if let wunsch = geraetName {
-        let alle = eingabeGeraete()
-        if let g = alle.first(where: { $0.name.localizedCaseInsensitiveContains(wunsch) }) {
-            var id = g.id
-            if let au = input.audioUnit {
-                let st = AudioUnitSetProperty(au, kAudioOutputUnitProperty_CurrentDevice,
-                                              kAudioUnitScope_Global, 0, &id,
-                                              UInt32(MemoryLayout<AudioDeviceID>.size))
-                if st != noErr { fehler("Cannot select device \(g.name) (\(st))") }
-                geraetText = g.name
-            }
-        } else {
-            fehler("No input device matches '\(wunsch)'. Available: " + alle.map { $0.name }.joined(separator: ", "))
-        }
-    } else if let std = standardEingabe(), let g = eingabeGeraete().first(where: { $0.id == std }) {
-        geraetText = g.name
-    }
-
-    let inFmt = input.outputFormat(forBus: 0)
-    guard inFmt.sampleRate > 0, inFmt.channelCount > 0 else {
-        fehler("No microphone input found (is microphone access allowed for Terminal?)")
-    }
-    guard let converter = AVAudioConverter(from: inFmt, to: fmt) else {
-        fehler("Audio converter failed")
-    }
-
     let (stream, cont) = AsyncStream<AnalyzerInput>.makeStream()
+    let speiser = Speiser(ziel: fmt, cont: cont)
+    var geraetText = "Default input"
+    var aufraeumen: () -> Void = {}
 
-    input.installTap(onBus: 0, bufferSize: 4096, format: inFmt) { buf, _ in
-        // level
-        if let ch = buf.floatChannelData, buf.frameLength > 0 {
-            var sum: Float = 0
-            let n = Int(buf.frameLength)
-            for i in 0..<n { let v = ch[0][i]; sum += v * v }
-            let rms = sqrt(sum / Float(n))
-            let db = Double(20 * log10(max(rms, 1e-7)))
-            pegel.melde(db, Date())
+    if quelle == "system" {
+        guard #available(macOS 14.2, *) else { fehler("--quelle system needs macOS 14.2") }
+        let (name, zu) = systemTapStarten(appKennung, speiser)
+        geraetText = name
+        aufraeumen = zu
+    } else {
+        // ask for mic access properly instead of hanging on the input
+        switch AVCaptureDevice.authorizationStatus(for: .audio) {
+        case .authorized: break
+        case .notDetermined:
+            zeile(["t": "hinweis", "text": "Microphone access: please allow it in the macOS dialog"])
+            let ok = await withCheckedContinuation { (c: CheckedContinuation<Bool, Never>) in
+                AVCaptureDevice.requestAccess(for: .audio) { c.resume(returning: $0) }
+            }
+            if !ok { fehler("Microphone denied. System Settings > Privacy & Security > Microphone: allow Terminal.") }
+        default:
+            fehler("Microphone denied. System Settings > Privacy & Security > Microphone: allow Terminal.")
         }
-        // convert
-        let ratio = fmt.sampleRate / inFmt.sampleRate
-        let cap = AVAudioFrameCount(Double(buf.frameLength) * ratio) + 32
-        guard let out = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: cap) else { return }
-        var err: NSError? = nil
-        var verbraucht = false
-        let st = converter.convert(to: out, error: &err) { _, status in
-            if verbraucht { status.pointee = .noDataNow; return nil }
-            verbraucht = true
-            status.pointee = .haveData
-            return buf
-        }
-        if st != .error, out.frameLength > 0 {
-            cont.yield(AnalyzerInput(buffer: out))
-        }
-    }
 
-    do {
-        engine.prepare()
-        try engine.start()
-    } catch {
-        fehler("Microphone does not start: \(error.localizedDescription)")
+        let engine = AVAudioEngine()
+        let input = engine.inputNode
+
+        // pick a device (optional)
+        if let wunsch = geraetName {
+            let alle = eingabeGeraete()
+            if let g = alle.first(where: { $0.name.localizedCaseInsensitiveContains(wunsch) }) {
+                var id = g.id
+                if let au = input.audioUnit {
+                    let st = AudioUnitSetProperty(au, kAudioOutputUnitProperty_CurrentDevice,
+                                                  kAudioUnitScope_Global, 0, &id,
+                                                  UInt32(MemoryLayout<AudioDeviceID>.size))
+                    if st != noErr { fehler("Cannot select device \(g.name) (\(st))") }
+                    geraetText = g.name
+                }
+            } else {
+                fehler("No input device matches '\(wunsch)'. Available: " + alle.map { $0.name }.joined(separator: ", "))
+            }
+        } else if let std = standardEingabe(), let g = eingabeGeraete().first(where: { $0.id == std }) {
+            geraetText = g.name
+        }
+
+        let inFmt = input.outputFormat(forBus: 0)
+        guard inFmt.sampleRate > 0, inFmt.channelCount > 0 else {
+            fehler("No microphone input found (is microphone access allowed for Terminal?)")
+        }
+        input.installTap(onBus: 0, bufferSize: 4096, format: inFmt) { buf, _ in speiser.gib(buf) }
+        do {
+            engine.prepare()
+            try engine.start()
+        } catch {
+            fehler("Microphone does not start: \(error.localizedDescription)")
+        }
+        aufraeumen = { engine.stop(); input.removeTap(onBus: 0) }
     }
 
     let start = Date()
@@ -283,8 +407,7 @@ func lauf() async {
         if stilleSek > 0, let s = pegel.stilleSeit(jetzt), s >= stilleSek { stopp.setze("stille") }
     }
 
-    engine.stop()
-    input.removeTap(onBus: 0)
+    aufraeumen()
     cont.finish()
     do {
         try await analyzer.finalizeAndFinishThroughEndOfInput()

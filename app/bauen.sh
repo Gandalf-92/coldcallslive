@@ -13,10 +13,11 @@ mkdir -p "$B/MacOS" "$B/Resources"
 
 echo "1/4 checking hoeren (mic)"
 if [[ ! -x ../hoeren || ../hoeren.swift -nt ../hoeren ]]; then (cd .. && swiftc -O hoeren.swift -o hoeren); fi
+if [[ ! -x ../pdftext || ../pdftext.swift -nt ../pdftext ]]; then (cd .. && swiftc -O pdftext.swift -o pdftext); fi
 
 echo "2/4 compiling the app"
 swiftc -O -parse-as-library Anrufe.swift -o "$B/MacOS/Anrufe" \
-  -framework SwiftUI -framework WebKit -framework AVFoundation -framework CoreImage 2>&1 | grep -v "^$" || true
+  -framework SwiftUI -framework WebKit -framework AVFoundation -framework CoreImage -framework Carbon 2>&1 | grep -v "^$" || true
 [[ -x "$B/MacOS/Anrufe" ]] || { echo "Compiling failed"; exit 1; }
 
 echo "3/4 icon"

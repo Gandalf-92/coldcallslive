@@ -1,12 +1,15 @@
 {
-  "name": "Alex Sample",
-  "firma": "Sample Company",
+  "name": "Max Mustermann",
+  "firma": "Musterfirma",
   "port": 8791,
-  "sprache": "en-US",
-  "laendervorwahl": "1",
+  "sprache": "de-DE",
+  "laendervorwahl": "49",
   "ki_befehl": [],
   "website_infos": true,
   "mikro_geraet": "",
-  "zeiten_hinweis": "Good times to call businesses: mornings 9 to 11:30 and afternoons 2 to 5.",
-  "whatsapp_vorlage": "{gruss}, this is {name} with {firma}, following up on our call just now.\n\nWith Sampleplan your customers book their own appointments online. When would a quick 15-minute demo work for you?"
+  "zeiten_hinweis": "Gute Zeiten für Anrufe bei Betrieben: vormittags 9 bis 11:30 Uhr und nachmittags 14 bis 17 Uhr.",
+  "whatsapp_vorlage": "{gruss}, hier ist {name} von {firma}, wie eben am Telefon besprochen.",
+  "telefon_app": "de.placetel.phone.osx",
+  "kunde_hoeren": true,
+  "ki_modell": "claude-haiku-5-5"
 }

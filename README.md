@@ -1,108 +1,102 @@
 **English** · [Deutsch](README.de.md)
 
-# Anrufe
+# Anrufe: live help for cold calls
 
-A small tool for cold calling. Your phone shows today's list and dials with one tap, while
-the Mac shows your call script and answers to objections. After you hang up, you say into the
-Mac's microphone what happened; the dictation is transcribed on the Mac and saved to the lead.
+A Mac app for people who make cold calls. During the call a narrow tab at the right screen edge
+shows **your script, one line at a time**, and on a key press **an answer to what the prospect
+just said**: first your own objection card, then two to four sentences written by an AI model
+from your facts. After the call you correct any line or answer, and the next call uses it.
 
-https://github.com/user-attachments/assets/0f91ad23-8b93-427d-84d0-9512f7055d9a
+Each caller sets the app up for their own company in a setup screen: who they are, what they
+sell, the facts the AI may state, the script, the objection answers, the contacts. Nothing of
+that is in this repository, so one copy of the code serves any caller at any company.
 
-*Explainer video, 38 seconds. The narrator voice is AI-generated.*
+<img src="docs/einrichten.png" alt="Setup screen: the script step" width="62%"> <img src="docs/leiste.png" alt="Side tab during a call" width="24%">
 
-<img src="docs/schreibtisch.png" alt="Desk view on the Mac: next call, objection cards, list" width="68%"> <img src="docs/handy.png" alt="Call list on the phone" width="24%">
+*Left: the setup screen. Right: the side tab during the built-in practice call. The interface is German.*
 
-*With the made-up example leads from `beispiel/leads.csv`.*
-
-## Works in any language
-
-Everything ships in English. If you call in another language, tell your AI agent during setup:
-it translates the call script, the objection cards and the interface, and sets your language and
-country calling code (see [`AGENTS.md`](AGENTS.md)).
+Built on [kaang66/anrufe](https://github.com/kaang66/anrufe) (MIT): the call list, the call log,
+the consent step and the on-device speech recognition come from there.
 
 ## What you need
 
-- A Mac with **macOS 26** (for on-device speech recognition; without it, everything except dictation works)
-- A phone on the same Wi-Fi, any kind
-- Python 3 from the system or Homebrew
-- The Xcode command line tools (`xcode-select --install`) to build the mic helper and the app
-- Optional: an AI command-line tool such as `claude` or `codex`, which cleans up dictations and drafts WhatsApp messages
-- Optional: [`uv`](https://docs.astral.sh/uv/), so the terminal and the page can show a QR code (the app does this without it)
+- A Mac with **macOS 26 or newer** (on-device speech recognition and per-app audio capture)
+- The **Xcode command line tools** (`xcode-select --install`); they bring Swift and Python
+- A softphone on the Mac (Placetel, sipgate, Zoom Phone, Teams, or any other app)
+- For generated answers: an **Anthropic API key** per caller (console.anthropic.com, pay per use).
+  Without a key, script and objection cards still work.
 
-Windows and Linux are not supported.
+## Install
 
-## Quick start
+```sh
+git clone https://github.com/Gandalf-92/coldcallslive.git
+cd coldcallslive
+git checkout live-assistent
+./app/bauen.sh start
+```
 
-1. Clone the repo or download it as a ZIP and unpack it.
-2. Start it from the folder:
-   ```bash
-   ./start.sh            # server in the terminal
-   ```
-   or build and open the Mac app:
-   ```bash
-   app/bauen.sh start
-   ```
-3. Scan the QR code with your phone (in the app: "Phone" at the top right), open the page in
-   Safari and choose "Add to Home Screen".
+This builds `Anrufe.app`, puts it in `/Applications` and opens it. The app remembers the path of
+this folder; if you move the folder, build again.
 
-On first start, eight made-up example leads from `beispiel/leads.csv` are loaded so you can try
-everything. Their numbers are in the 555-0100 to 555-0199 range, which is never assigned.
+## First start: the setup screen
 
-Test the mic: `./start.sh mikro`. Stop the server: `./start.sh stop`.
+The app opens the setup screen until it is finished. Seven steps:
 
-## Set it up with your AI
+| Step | What the caller enters | Needed to finish |
+|---|---|---|
+| 1 Sie | name, company, phone app, country calling code | yes |
+| 2 Angebot | the offer in two sentences, who they call, the goal of the call | yes |
+| 3 Fakten | a fact sheet, plus documents (PDF, Word, RTF, text) | no |
+| 4 Skript | the script lines, in their own words | yes |
+| 5 Einwände | objections, their answers, keywords to recognise them | no |
+| 6 Kontakte | a CSV file `name,telefon,ort,branche,website,notiz` | no |
+| 7 KI und Test | the API key, a test answer with the time to the first word | no |
 
-Open the folder in Claude Code, Codex or another agent and say: "Set up this tool for me."
-The agent reads [`AGENTS.md`](AGENTS.md), asks what you sell, to whom and in which language you
-call, writes the call script and objection cards in your voice, turns your lead list into
-`leads.csv` and imports it.
+The example script and cards that ship with the code describe a made-up product. They are shown
+as examples and are never saved as a caller's own content. With a key in place, steps 4 and 5 can
+ask the model for a first draft from the caller's offer and facts.
 
-You can also do it by hand:
+Everything can be changed later: **Einrichten** in the app's toolbar, or the link at the bottom
+of the side tab.
 
-- `texte.json`: call script (five lines), goal of the call, recording notice
-- `karten.json`: objections with short answers
-- `einstellungen.json`: your name, your company, port, language (`sprache`, e.g. `en-US`),
-  country calling code for numbers without `+` (`laendervorwahl`, e.g. `1`), AI command, WhatsApp template
-- Leads: `leads.csv` with the columns `name,telefon,ort,branche,website,notiz`
-  (name, phone, city, industry, website, note; only `name` and `telefon` are required),
-  then `python3 leads_import.py leads.csv`
+## During a call
 
-File names and settings keys are German; all content is English.
+| | |
+|---|---|
+| **Anrufen** | hands the number to the phone app |
+| Consent | read the notice; only after **Ja erhalten** does the app listen (your microphone and the phone app's audio) |
+| ⌃⌥A | answer to what the prospect just said |
+| ⌃⌥D / ⌃⌥S | next / previous script line (it also moves on by itself when you say a line) |
+| ⌃⌥X | hide the answer |
+| After hanging up | result, a short dictation, then correct script lines and answers for next time |
 
-## Each call
+**Probeanruf ansehen** in the side tab plays a mock call without phone, microphone or AI service.
 
-1. Phone: tap **Call**. The Mac jumps to the lead.
-2. Pick a mode: **Dictate after** (default, only your voice after the call is recorded) or
-   **Record with notice** (read the notice, recording starts only after a clear yes).
-3. During the call, tap the objections you hear; the card shows the answer.
-4. After hanging up: **Interested / No / Not reached / Later**.
-5. Say into the Mac's mic what happened. It stops after four seconds of silence.
-6. Check it on the phone and tap **Save**.
-
-Someone you don't want to call today: **Skip today**. Numbers across all calls: `/auswertung`.
+The first time, macOS asks for the microphone and for system audio recording. Allow both for
+Anrufe. After every rebuild macOS may ask again, because the app is signed locally.
 
 ## Data and privacy
 
-Everything is stored in `daten/` inside the repo folder and is ignored by Git:
+Everything a caller enters stays on their Mac in `daten/` inside this folder and is ignored by Git:
 
-| File | Contents |
+| Path | Contents |
 |---|---|
-| `anrufe.jsonl` | one line per call, append only |
-| `leads.json` | your leads with status and last call |
-| `sperre.json` | numbers that are never called (JSON list) |
-| `anrufe-zustand.json`, `anrufe-uebersprungen.json`, `anrufe-vorrang.json` | interface state |
-| `lead-infos.json` | short descriptions from the leads' websites |
-| `*.log` | server and app logs |
+| `profil/` | profile, fact sheet, document texts, script, objection cards |
+| `anthropic-schluessel.txt` | the API key, readable by the user only |
+| `leads.json`, `anrufe.jsonl` | contacts and the call log (append only) |
+| `gelernt.jsonl`, `*-anpassungen.json`, `skripte/` | corrections after calls, per-contact scripts |
+| `sperre.json` | numbers that are never called |
 
-The server only talks to devices on your Wi-Fi. Only two things go to the internet, and you can
-turn off both:
+What leaves the Mac:
 
-- `website_infos`: a plain request for a lead's home page, to show its description.
-- `ki_befehl`: dictations and notes go to the provider of the AI you set. Leave it empty if you
-  don't want that.
+- **On ⌃⌥A (and the test and draft buttons):** the conversation so far, the caller's facts, script
+  and cards go to the Anthropic API under the caller's own key. Check your company's rules and
+  Anthropic's terms before using it with real calls.
+- `website_infos` (optional): a plain request for a contact's home page.
 
-Check that log and leads match: `python3 eintragen.py pruefen`.
-Use another data folder: `ANRUFE_DATEN=/path ./start.sh`.
+The local server refuses requests from other websites and only accepts profile changes from this Mac.
+
+Another data folder: `ANRUFE_DATEN=/path ./start.sh`.
 
 ## Legal
 
@@ -112,22 +106,35 @@ rules where you and the people you call are. Some points that come up almost eve
 - **Businesses, not consumers.** Many countries have do-not-call lists and strict consent rules
   for calls to private people. This tool is meant for calls to businesses at their business numbers.
 - **Recording** needs consent. In some countries and states (for example Germany and several US states)
-  everyone on the call has to agree. The "Record with notice" mode only starts recording after
-  you tap "Got a yes", and it saves the time and the notice text.
+  everyone on the call has to agree. The app only starts listening after
+  you tap "Ja erhalten", and it saves the time and the notice text.
 - **WhatsApp** only with clear permission given on the call; the interface saves who gave it and when.
 - **Opt-outs:** if someone doesn't want to be called again, choose "Wants no messages" or add
   the number to `daten/sperre.json`.
 
 For Germany, see the legal section of the [German README](README.de.md#rechtliches).
 
-## Limits
+- **Live transcription counts as recording** in this sense. The consent step is built in and
+  cannot be skipped from the interface; do not remove it.
 
-- The mic only works on the Mac. Safari only allows the phone's mic over HTTPS, and the local
-  server speaks http.
-- `tel:` links can't pick a line; the phone calls from its default line.
-- Speech recognition uses the language in `"sprache"` in `einstellungen.json` (default `en-US`).
-  macOS needs the speech pack for that language.
-- If you move the folder, run `app/bauen.sh` again.
+## Rolling it out to a team
+
+- Every caller needs their own Mac, their own copy of this folder and their own API key.
+  There is no central server and no shared account.
+- The app is built from source and signed locally. To hand out a ready-made app instead, it needs
+  an Apple Developer ID signature and notarisation, and Python has to be bundled. That is not done.
+- The interface, the prompt and the speech recognition are set up for German. Other languages
+  need the texts in `web/`, the prompt in `vorschlag.py` and `"sprache"` changed.
+- Not yet tested with real calls: capturing a softphone's audio during a live call, dialling
+  through each softphone, and answer speed with a real key.
+
+## For developers
+
+[`AGENTS.md`](AGENTS.md) describes the parts. Test without touching real data and without dialling:
+
+```sh
+ANRUFE_DATEN=/tmp/anrufe-test ANRUFE_NICHT_WAEHLEN=1 python3 server.py --port 8792
+```
 
 ## License
 

@@ -37,10 +37,10 @@ STATUS_FEST = {"kunde", "termin", "excluded_optout"}  # never overwritten by a c
 STATUS_WARM = {"angerufen_interesse", "wiedervorlage", "termin", "kunde"}
 
 ERGEBNIS_TEXT = {
-    "interesse": "Interested",
-    "nein": "No",
-    "nicht_erreicht": "Not reached",
-    "spaeter": "Later",
+    "interesse": "Interesse",
+    "nein": "Nein",
+    "nicht_erreicht": "Nicht erreicht",
+    "spaeter": "Später",
 }
 
 
@@ -52,14 +52,23 @@ def einstellungen() -> dict:
             shutil.copyfile(beispiel, EINSTELLUNGEN)
         except OSError:
             pass
+    d = {}
     for f in (EINSTELLUNGEN, beispiel):
         try:
-            return json.loads(f.read_text(encoding="utf-8"))
+            d = json.loads(f.read_text(encoding="utf-8"))
+            break
         except OSError:
             continue
         except json.JSONDecodeError as ex:
             print(f"{f.name} is not valid JSON ({ex}), using the example values.", file=sys.stderr)
-    return {}
+    # what the caller entered in the setup screen (daten/profil/profil.json) goes first
+    try:
+        p = json.loads((DATEN / "profil" / "profil.json").read_text(encoding="utf-8"))
+        if isinstance(p, dict) and isinstance(d, dict):
+            d = {**d, **{k: v for k, v in p.items() if k != "eingerichtet" and v not in ("", None)}}
+    except (OSError, json.JSONDecodeError):
+        pass
+    return d if isinstance(d, dict) else {}
 
 
 def daten_anlegen() -> None:

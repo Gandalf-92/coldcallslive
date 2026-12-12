@@ -1,39 +1,39 @@
 {
-  "produkt": "Sampleplan, a made-up online booking calendar for small businesses: customers book their own appointments, the business gets fewer calls and fewer no-shows.",
-  "ziel": "Goal: a short 15-minute demo. Speak slowly, and stop talking after every question.",
+  "produkt": "Musterplan, ein ausgedachter Online-Terminkalender für kleine Betriebe: Kunden buchen selbst, der Betrieb bekommt weniger Anrufe und weniger vergessene Termine.",
+  "ziel": "Ziel: ein kurzer Vorführtermin von 15 Minuten. Langsam sprechen, nach jeder Frage schweigen.",
   "leitfaden": [
     {
-      "schritt": "Hello",
-      "satz": "Hi, this is {name} with {firma}. Am I speaking with the owner?",
-      "tipp": "If the note has a name, ask for that person right away."
+      "schritt": "Begrüßung",
+      "satz": "Guten Tag, {name} von {firma}. Spreche ich mit der Inhaberin oder dem Inhaber?",
+      "tipp": "Steht ein Name in der Notiz, direkt danach fragen."
     },
     {
-      "schritt": "Be upfront",
-      "satz": "I'll be honest, this is a sales call. Can I take thirty seconds to tell you why I'm calling?",
-      "tipp": "Pause. A no is fine."
+      "schritt": "Ehrlich sein",
+      "satz": "Ich sage es gleich offen: Das ist ein Akquise-Anruf. Darf ich Ihnen in dreißig Sekunden sagen, worum es geht?",
+      "tipp": "Kurz Pause lassen. Ein Nein ist in Ordnung."
     },
     {
-      "schritt": "What we do",
-      "satz": "Sampleplan lets your customers book appointments online on their own, so you get fewer calls while you're working."
+      "schritt": "Was wir machen",
+      "satz": "Mit Musterplan buchen Ihre Kunden Termine selbst online, und Sie bekommen weniger Anrufe während der Arbeit."
     },
     {
-      "schritt": "The question",
-      "satz": "How do people book with you right now, mostly by phone or already online?",
-      "tipp": "Now listen. Don't interrupt."
+      "schritt": "Die Frage",
+      "satz": "Wie nehmen Sie im Moment Termine an, eher per Telefon oder schon online?",
+      "tipp": "Jetzt zuhören, nicht unterbrechen."
     },
     {
-      "schritt": "Next step",
-      "satz": "Could I show you how it works in 15 minutes? Would Tuesday or Thursday be better?",
-      "tipp": "Offer two times, then stay quiet."
+      "schritt": "Nächster Schritt",
+      "satz": "Darf ich Ihnen das in 15 Minuten kurz zeigen, passt Ihnen eher Dienstag oder Donnerstag?",
+      "tipp": "Zwei Termine anbieten, dann schweigen."
     }
   ],
-  "ansage": "Before we go on: I'd like to record this call and have it transcribed for my notes. The transcript may be summarized by an AI service. Is that okay with you?",
-  "ansage_hinweis": "Only tap GOT A YES after a clear yes. Without a yes the call goes on without recording, and you dictate afterwards as usual.",
-  "diktat_tipp": "Who picked up, what did they want, what was the objection, what is the next step.",
-  "whatsapp_frage": "Can I send you the details on WhatsApp? Which number should I use?",
-  "whatsapp_umfang": "Details about Sampleplan and one follow-up question. No newsletter.",
-  "whatsapp_regeln": "short, polite, full sentences, mention the phone call in the first sentence, no emojis, no prices, 5 sentences at most, end with a question about the next step.",
-  "whatsapp_vorlage_hinweis": "Template, no AI draft. Read and adjust it before you send.",
+  "ansage": "Bevor wir weitersprechen: Ich würde unser Gespräch gern aufzeichnen und für meine Notizen mitschreiben lassen. Das Transkript kann mit einem KI-Dienst zusammengefasst werden. Ist das für Sie in Ordnung?",
+  "ansage_hinweis": "Erst auf JA ERHALTEN tippen, wenn ein klares Ja kam. Ohne Ja läuft der Anruf ohne Aufnahme weiter, Diktat danach wie gewohnt.",
+  "diktat_tipp": "Wer war dran, was wollte er, was war der Einwand, was ist der nächste Schritt.",
+  "whatsapp_frage": "Darf ich Ihnen die Infos per WhatsApp schicken? Auf welche Nummer?",
+  "whatsapp_umfang": "Infos zu Musterplan und eine Nachfrage dazu. Kein Newsletter.",
+  "whatsapp_regeln": "kurz, höflich per Sie, ganze Sätze, Bezug zum Telefonat im ersten Satz, keine Emojis, keine Preise, höchstens 5 Sätze, Abschluss mit einer Frage nach dem nächsten Schritt.",
+  "whatsapp_vorlage_hinweis": "Vorlage ohne KI-Entwurf. Vor dem Senden lesen und anpassen.",
   "stille_sekunden": 4,
   "diktat_max_sekunden": 120,
   "gespraech_max_sekunden": 900,

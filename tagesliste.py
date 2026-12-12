@@ -21,7 +21,7 @@ import eintragen
 MAX_VERSUCHE = 3
 NIE_ANRUFEN = {"excluded_optout", "kunde", "termin"}
 # Country calling code for numbers without a +prefix, e.g. "1" (US/Canada) or "49" (Germany)
-VORWAHL = "+" + (str(eintragen.einstellungen().get("laendervorwahl") or "1").strip().lstrip("+") or "1")
+VORWAHL = "+" + (str(eintragen.einstellungen().get("laendervorwahl") or "49").strip().lstrip("+") or "49")
 
 
 def tel_e164(t: str) -> str:
@@ -93,16 +93,16 @@ def tagesliste(anzahl: int = 40, heute_str: str | None = None) -> dict:
         if not tel or tel in sperre or st in NIE_ANRUFEN or d in heute_erledigt:
             continue
         if x.get("wiedervorlage") and x["wiedervorlage"] <= heute_str:
-            wieder.append(eintrag(x, "Follow-up " + x["wiedervorlage"], anr))
+            wieder.append(eintrag(x, "Wiedervorlage " + x["wiedervorlage"], anr))
         elif st == "nicht_erreicht" and len(anr) < MAX_VERSUCHE:
-            nochmal.append(eintrag(x, f"Attempt {len(anr) + 1}", anr))
+            nochmal.append(eintrag(x, f"{len(anr) + 1}. Versuch", anr))
         elif st == "neu" and len(neu) < anzahl:
-            neu.append(eintrag(x, "New", anr))
+            neu.append(eintrag(x, "Neu", anr))
     wieder.sort(key=lambda e: e["grund"])
     nochmal.sort(key=lambda e: e["versuche"])  # stable: otherwise file order
 
     by_id = {x.get("id"): x for x in leads}
-    erledigt = [eintrag(by_id[d], "Done today", je.get(d, [])) for d in heute_erledigt if d in by_id]
+    erledigt = [eintrag(by_id[d], "Heute erledigt", je.get(d, [])) for d in heute_erledigt if d in by_id]
     erledigt.sort(key=lambda e: (e["letzter"] or {}).get("zeit", ""), reverse=True)
 
     return {"datum": heute_str, "wiedervorlage": wieder, "nochmal": nochmal, "neu": neu, "erledigt": erledigt}

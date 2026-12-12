@@ -145,3 +145,42 @@ Lead status in `leads.json`: `neu` (new), `nicht_erreicht` (not reached), `wiede
 `kunde` (customer) or `termin` (appointment) set by hand are never overwritten and never called again.
 
 Testing without real data: `ANRUFE_DATEN=/tmp/anrufe-test python3 server.py --port 8792`.
+
+## Live help during the call (branch `live-assistent`)
+
+The Mac app opens a narrow panel at the right screen edge (`/leiste`, `web/leiste.*`). It runs the
+whole call: next lead, **Anrufen** (hands the number to the phone app set in `telefon_app`,
+default Placetel), the consent notice, the live script, answers, result, dictation, review.
+
+- **Live script**: one line at a time from `texte.json` → `leitfaden`. A lead can have its own
+  lines, hook and facts in `daten/skripte/<lead id>.json`
+  (`{"aufhaenger": "", "fakten": [], "leitfaden": [{schritt, satz, tipp}]}`). The line moves on when
+  the caller has said most of it (only while listening), or with ⌃⌥D / ⌃⌥S.
+- **Answers**: ⌃⌥A (or the Antwort button). The matching objection card shows at once (keywords in
+  `karten.json` → `stichworte`); then 2–4 generated sentences stream in. ⌃⌥X hides them.
+  Code: `vorschlag.py`. Model call: Anthropic API, model in `ki_modell`. This is the only place
+  where call text leaves the computer. Key: `daten/anthropic-schluessel.txt` (one line, the user
+  creates it; never commit it, never paste it into a chat) or `ANTHROPIC_API_KEY`.
+- **Facts**: `wissen.md`. The model may only state what is written there.
+- **Listening**: only after **Ja erhalten**. Two `hoeren` processes: the microphone ("ich") and
+  `--quelle system --app <telefon_app>` ("kunde"). The second needs the macOS permission
+  "System Audio Recording Only" for Anrufe.app. Do not add a way around the consent step.
+- **Learning**: in the review the caller can rewrite any suggested answer and any script line.
+  `vorschlag.lernen()` stores them: `daten/gelernt.jsonl` (examples in the prompt),
+  `daten/karten-anpassungen.json` and `daten/skript-anpassungen.json` (overlays; `texte.json` and
+  `karten.json` stay untouched). Each call in the log carries `vorschlaege`.
+- **After the calls**: `python3 nachbereitung.py` prints a brief for a Claude session with the CRM
+  connector (entries only after the user's yes, boss message as a draft); `nachbereitung.py coaching`
+  prints the coaching brief.
+- **Setup screen** (`/einrichten`, `web/einrichten.*`, `profil.py`): each caller enters their own
+  name, offer, facts, documents, script, objection cards, contacts and API key. It is stored in
+  `daten/profil/` (never in Git) and goes before `texte.json`, `karten.json` and `wissen.md`, which
+  are only examples. Until the setup is finished, `/schreibtisch` redirects there. Do not put a
+  caller's content into the repository files. Profile endpoints (`/api/profil*`) answer only to
+  this Mac; POSTs with a foreign `Origin` are refused. The key is written by `profil.schluessel_speichern`
+  and is never sent back to the browser.
+- Uploaded documents become text: `textutil` for Word/RTF, the `pdftext` helper (`pdftext.swift`) for PDFs.
+- **Practice call**: the button **Probeanruf ansehen** in the panel plays `beispiel/probeanruf.json`
+  (a mock prospect call with written example answers). No phone, no microphone, no model call;
+  nothing is saved or learned. The example answers match the sample offer in `wissen.md`.
+- Tests: `ANRUFE_DATEN=/tmp/x ANRUFE_NICHT_WAEHLEN=1 python3 server.py --port 8792` never dials.

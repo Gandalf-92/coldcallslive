@@ -5,3 +5,4 @@ app/build/
 hoeren
 __pycache__/
 .DS_Store
+pdftext

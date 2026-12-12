@@ -1,5 +1,13 @@
 [English](README.md) · **Deutsch**
 
+> **Dieser Zweig (`live-assistent`) ist der Live-Assistent:** eine Leiste am rechten Bildschirmrand
+> zeigt während des Anrufs Ihr Skript und auf Tastendruck eine Antwort auf das, was der
+> Gesprächspartner gerade gesagt hat. Jeder Anrufer richtet die App beim ersten Start selbst ein
+> (Angebot, Fakten, Skript, Einwände, Kontakte, KI-Schlüssel). Installation und Ablauf stehen im
+> [englischen README](README.md). Der Text unten beschreibt das ursprüngliche Werkzeug; der
+> Abschnitt „Rechtliches“ gilt unverändert.
+
+
 # Anrufe
 
 Ein kleines Werkzeug für Kaltakquise am Telefon. Das Handy zeigt die Liste des Tages und ruft

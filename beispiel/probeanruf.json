@@ -1,0 +1,21 @@
+{
+  "_hinweis": "Probeanruf für die Leiste: ein gespieltes Gespräch ohne Telefon, Mikrofon und KI-Dienst. 'ich: skript' spricht die Skriptzeile, bei der die Leiste gerade steht. 'antwort' ist eine geschriebene Beispielantwort, wie sie die KI nach ⌃⌥A liefern soll (2 bis 4 Sätze, höchstens 60 Wörter, nur Fakten aus wissen.md). Passt zum Beispielangebot Musterplan; mit eigenem Angebot bitte anpassen.",
+  "lead": {"name": "Bäckerei Sonnenschein", "branche": "Bäckerei", "ort": "Musterstadt", "notiz": "Inhaberin: Frau Schmidt", "ansprechpartner": "Frau Schmidt"},
+  "ablauf": [
+    {"wer": "ich", "skript": true},
+    {"wer": "kunde", "text": "Ja, Schmidt am Apparat, ich bin die Inhaberin."},
+    {"wer": "ich", "skript": true},
+    {"wer": "kunde", "text": "Na gut, aber machen Sie es kurz, ich habe gerade keine Zeit, der Laden ist voll.",
+     "antwort": "Verstehe, Sie stehen gerade mitten in der Arbeit, dann bleibe ich bei dreißig Sekunden. Genau darum geht es nämlich: weniger Anrufe, während Sie arbeiten. Darf ich es Ihnen kurz sagen, oder passt es Ihnen heute Nachmittag besser?"},
+    {"wer": "ich", "skript": true},
+    {"wer": "kunde", "text": "Online-Termine? Unsere Kunden rufen lieber an, das war schon immer so.",
+     "antwort": "Das höre ich oft, und anrufen bleibt auch weiterhin möglich. Viele buchen aber abends, wenn Sie längst geschlossen haben, und die bekommen Sie damit zusätzlich. Wie viele Ihrer Anrufe am Tag sind reine Terminabsprachen?"},
+    {"wer": "ich", "skript": true},
+    {"wer": "kunde", "text": "Alles per Telefon, und ja, das klingelt ständig. Aber was kostet das denn?",
+     "antwort": "Gute Frage, und ich möchte Ihnen keine Zahl nennen, die nachher nicht stimmt. Der Preis hängt von der Zahl Ihrer Termine ab und steht im schriftlichen Angebot nach der Vorführung. Die Vorführung dauert 15 Minuten und kostet nichts. Passt Ihnen Dienstag oder Donnerstag?"},
+    {"wer": "ich", "skript": true},
+    {"wer": "kunde", "text": "Schicken Sie mir lieber erst mal Unterlagen zu.",
+     "antwort": "Gern, die schicke ich Ihnen. Am meisten sehen Sie allerdings in der kostenlosen Vorführung von 15 Minuten, danach bekommen Sie das Angebot schriftlich. Darf ich Ihnen die Infos per WhatsApp schicken, und wir halten gleich einen Termin fest, Dienstag oder Donnerstag?"},
+    {"wer": "kunde", "text": "Na gut. Donnerstag um zehn passt, schicken Sie es an diese Nummer."}
+  ]
+}

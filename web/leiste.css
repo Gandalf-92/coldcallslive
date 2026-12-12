@@ -1,0 +1,82 @@
+/* Anrufe: the side tab (/leiste). Narrow panel at the right screen edge during a call.
+   Builds on stil.css (paper, ink, blue labels); only what the narrow format needs is here. */
+body.leiste{font-size:15px;padding:0 12px 14px;min-width:280px;overflow-x:hidden}
+.lkopf{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0 7px;background:var(--papier);border-bottom:2px solid var(--tinte)}
+.lk-name{font:700 17px/1.15 var(--din);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-rechts{display:flex;align-items:center;gap:7px;flex:none;font-size:12px;font-variant-numeric:tabular-nums}
+.lampe{display:inline-flex;align-items:center;gap:4px;color:var(--blei)}
+.lampe::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--grau)}
+.lampe.an::before{background:var(--gruen)}
+.lampe.warn::before{background:var(--gelb)}
+.lampe.aus::before{background:var(--rot)}
+.lampe.spricht::before{box-shadow:0 0 0 3px rgba(28,122,72,.25)}
+body.leiste h2{margin:14px 0 4px;font-size:12.5px}
+body.leiste .meld{margin:8px 0 0;font-size:14px}
+body.leiste .btn{min-height:40px;padding:7px 12px;font-size:16px}
+body.leiste .btn.voll{margin-top:10px}
+body.leiste .leise{padding:6px 0;font-size:13.5px}
+body.leiste textarea{min-height:64px;font-size:15px;padding:7px 9px}
+body.leiste input[type=text],body.leiste input[type=date]{font-size:15px;padding:5px 0}
+
+/* the next lead */
+.lead-name{font:700 22px/1.1 var(--din);margin-top:12px;text-wrap:balance}
+.lead-tel{font:700 18px var(--din);font-variant-numeric:tabular-nums;margin:4px 0}
+.zettel{border-left:3px solid var(--marker);padding:2px 0 2px 9px;margin:8px 0;font-size:14px;color:var(--tinte)}
+.wahl{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;color:var(--blei);cursor:pointer}
+
+/* consent notice */
+.ansage-box{border:1.5px solid var(--druck);border-radius:3px;padding:8px 10px;margin-top:10px;background:var(--feld);font-size:14.5px}
+.ansage-box .paar{margin-top:8px}
+
+/* live script: one line at a time, large enough to read at arm's length */
+.skript{margin-top:10px;border:1.5px solid var(--tinte);border-radius:3px;background:var(--feld)}
+.sk-kopf{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 4px 10px;border-bottom:1px solid var(--linie);font-size:12.5px;color:var(--druck)}
+.sk-kopf button{border:0;background:none;font:700 20px/1 var(--din);padding:4px 10px;cursor:pointer;color:var(--tinte)}
+.sk-kopf button:disabled{opacity:.25}
+.sk-satz{padding:8px 10px 4px;font:600 19px/1.32 var(--text)}
+.sk-tipp{padding:0 10px 8px;font-size:13px;color:var(--blei)}
+.sk-dann{padding:6px 10px;border-top:1px dashed var(--linie);font-size:13px;color:var(--blei);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* the answer */
+.antwort{margin-top:10px;border:2px solid var(--druck);border-radius:3px;background:#fff}
+.aw-kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:6px 6px 0 10px;font-size:13px;color:var(--blei)}
+.aw-kopf button{border:0;background:none;font-size:18px;line-height:1;padding:2px 6px;cursor:pointer;color:var(--blei)}
+.aw-karte{margin:6px 10px 8px;padding:6px 8px;background:var(--marker);font-size:15px;line-height:1.35}
+.aw-karte b{display:block;font-size:12px;font-weight:600;color:var(--blei)}
+.aw-text{padding:8px 10px 10px;font:600 19px/1.34 var(--text);white-space:pre-wrap}
+.aw-text.laeuft::after{content:"▍";color:var(--druck);animation:blink 1s steps(2) infinite}
+.aw-fehler{padding:6px 10px 8px;font-size:13.5px;color:var(--rot)}
+@keyframes blink{50%{opacity:0}}
+.frag{display:flex;gap:6px;margin-top:10px}
+.frag input{flex:1}
+.kurz{font-size:11.5px;color:var(--blei);margin-top:3px}
+
+/* objection cards as a compact list */
+.kk{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.kk button{border:1px solid var(--linie);border-radius:3px;background:var(--feld);padding:4px 8px;font:14px var(--text);cursor:pointer;color:var(--tinte)}
+.kk button.an{border-color:var(--tinte);font-weight:600;background:var(--marker)}
+
+/* what was just said */
+.mit{margin-top:8px;font-size:13px;color:var(--blei);max-height:74px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.mit div{display:flex;gap:6px}
+.mit b{flex:none;width:44px;font-weight:600}
+.mit span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
+.mit div.kunde{color:var(--tinte)}
+.hinweis{margin-top:8px;padding:6px 8px;border:1px solid var(--gelb);border-radius:3px;font-size:13px;background:#fff8e2}
+
+/* result */
+.erg4{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+.erg4 .btn{justify-content:flex-start;gap:2px;font-size:15px;min-height:38px;padding:6px 10px}
+.erg4 .btn.an{background:var(--tinte);color:var(--papier)}
+.gross{font:700 22px var(--din);margin-top:10px}
+.tx{margin-top:6px;min-height:40px;font-size:15px}
+
+/* review: correct the script and the answers */
+details.lern{margin-top:12px;border-top:1px solid var(--linie);padding-top:6px}
+details.lern summary{cursor:pointer;color:var(--druck);font-size:14px}
+.lern-z{margin-top:9px}
+.lern-z label{display:block;font-size:12.5px;color:var(--blei);margin-bottom:3px}
+.lern-z textarea{min-height:56px}
+.lern-z textarea.neu{border-color:var(--gruen);box-shadow:inset 3px 0 0 var(--gruen)}
+
+@media (prefers-reduced-motion:reduce){.aw-text.laeuft::after{animation:none}}

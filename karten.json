@@ -1,59 +1,125 @@
 [
   {
     "id": "preis",
-    "titel": "How much is it?",
-    "antwort": "It depends on how many appointments you have a month. Easiest is if I show you quickly, then I can give you a price that fits. Does Tuesday or Thursday work?",
-    "hinweis": "No numbers on the phone. Put the size of the business in your dictation."
+    "titel": "Was kostet das?",
+    "antwort": "Das hängt davon ab, wie viele Termine Sie im Monat haben. Am besten zeige ich es Ihnen kurz, dann kann ich Ihnen ein passendes Angebot machen. Passt Ihnen Dienstag oder Donnerstag?",
+    "hinweis": "Keine Zahl am Telefon. Größe des Betriebs ins Diktat.",
+    "stichworte": [
+      "kostet",
+      "kosten",
+      "preis",
+      "teuer",
+      "budget",
+      "wie viel",
+      "wieviel",
+      "geld"
+    ]
   },
   {
     "id": "keine_zeit",
-    "titel": "I don't have time right now",
-    "antwort": "Then I'll keep it really short. When's a better time, this afternoon or tomorrow morning?",
-    "hinweis": "Offer two times. Result: Later, set a follow-up date."
+    "titel": "Keine Zeit gerade",
+    "antwort": "Dann halte ich es ganz kurz. Wann passt es Ihnen besser, heute Nachmittag oder morgen Vormittag?",
+    "hinweis": "Zwei Zeiten anbieten. Ergebnis: Später, Wiedervorlage setzen.",
+    "stichworte": [
+      "keine zeit",
+      "gerade schlecht",
+      "im stress",
+      "viel zu tun",
+      "später noch",
+      "ungünstig",
+      "bin gerade"
+    ]
   },
   {
     "id": "chef",
-    "titel": "The owner isn't in",
-    "antwort": "No problem. When's the best time to reach them? And what's their name, so I can ask for them directly?",
-    "hinweis": "Later, name as contact, set a follow-up date."
+    "titel": "Chef ist nicht da",
+    "antwort": "Kein Problem. Wann erreiche ich die Chefin oder den Chef am besten? Und wie ist der Name, damit ich direkt nachfragen kann?",
+    "hinweis": "Später, Name als Ansprechpartner, Wiedervorlage setzen.",
+    "stichworte": [
+      "chef",
+      "chefin",
+      "inhaber",
+      "geschäftsführ",
+      "nicht da",
+      "nicht im haus",
+      "nicht zuständig",
+      "entscheide ich nicht"
+    ]
   },
   {
     "id": "schicken",
-    "titel": "Just send me something",
-    "antwort": "Sure. Can I send you the details on WhatsApp? Which number? And who am I speaking with?",
-    "hinweis": "On the phone: WhatsApp allowed, enter name and number."
+    "titel": "Schicken Sie mir was",
+    "antwort": "Gern. Darf ich Ihnen die Infos per WhatsApp schicken? Auf welche Nummer? Und mit wem spreche ich?",
+    "hinweis": "Am Handy: WhatsApp ok, Name und Nummer eintragen.",
+    "stichworte": [
+      "schicken sie",
+      "senden sie",
+      "per mail",
+      "e-mail",
+      "email",
+      "unterlagen",
+      "infos zu",
+      "schriftlich"
+    ]
   },
   {
     "id": "kein_interesse",
-    "titel": "Not interested",
-    "antwort": "Got it. Can I just ask: is it not a fit at all, or is now just a bad time?",
-    "hinweis": "One question, then say goodbye politely."
+    "titel": "Kein Interesse",
+    "antwort": "Verstehe. Darf ich nur kurz fragen: Passt das Thema grundsätzlich nicht, oder ist gerade einfach ein schlechter Zeitpunkt?",
+    "hinweis": "Eine Frage, dann freundlich verabschieden.",
+    "stichworte": [
+      "kein interesse",
+      "nicht interessiert",
+      "brauchen wir nicht",
+      "kein bedarf",
+      "nein danke",
+      "interessiert uns nicht"
+    ]
   },
   {
     "id": "haben_schon",
-    "titel": "We already have something",
-    "antwort": "Good, then you know how it works. What do you like about what you have now, and what bugs you?",
-    "hinweis": "Listen. If they name an annoyance, that's your way in."
+    "titel": "Haben wir schon",
+    "antwort": "Gut, dann kennen Sie das Prinzip schon. Was gefällt Ihnen an Ihrer jetzigen Lösung, und was nervt?",
+    "hinweis": "Zuhören. Kommt ein Ärgernis, ist das der Einstieg.",
+    "stichworte": [
+      "haben wir schon",
+      "haben schon",
+      "nutzen schon",
+      "nutzen bereits",
+      "haben bereits",
+      "sind versorgt",
+      "anderen anbieter"
+    ]
   },
   {
     "id": "kunden_wollen_anrufen",
-    "titel": "Our customers prefer to call",
-    "antwort": "They still can. But a lot of people book in the evening, long after you've closed. You'd get those on top."
+    "titel": "Unsere Kunden rufen lieber an",
+    "antwort": "Das bleibt auch möglich. Viele buchen aber abends, wenn Sie längst geschlossen haben. Die kriegen Sie damit zusätzlich.",
+    "stichworte": [
+      "rufen lieber an",
+      "lieber anrufen",
+      "lieber telefon",
+      "kunden rufen",
+      "persönlich"
+    ]
   },
   {
     "id": "zu_kompliziert",
-    "titel": "Sounds too complicated",
-    "antwort": "Fair enough. That's why we set it up together with you, it takes about half an hour. After that you just check in."
+    "titel": "Ist mir zu kompliziert",
+    "antwort": "Verständlich. Deshalb richten wir es mit Ihnen zusammen ein, das dauert etwa eine halbe Stunde. Danach müssen Sie nur noch reinschauen.",
+    "stichworte": []
   },
   {
     "id": "woher_nummer",
-    "titel": "Where did you get this number?",
-    "antwort": "It's listed publicly for your business online. I'd rather call directly, it's more personal than an email."
+    "titel": "Woher haben Sie die Nummer?",
+    "antwort": "Die steht öffentlich bei Ihrem Betrieb im Internet. Ich rufe lieber direkt an, das ist persönlicher als eine Mail.",
+    "stichworte": []
   },
   {
     "id": "nicht_mehr_anrufen",
-    "titel": "Don't call me again",
-    "antwort": "Of course, I'll take you off the list. Sorry to bother you.",
-    "hinweis": "No, and for WhatsApp: Wants no messages. Then the lead never comes back on the list."
+    "titel": "Rufen Sie nicht mehr an",
+    "antwort": "Selbstverständlich, ich trage Sie aus. Entschuldigen Sie die Störung.",
+    "hinweis": "Nein und bei WhatsApp: Will keine Nachrichten. Dann kommt der Lead nie wieder auf die Liste.",
+    "stichworte": []
   }
 ]

@@ -8,7 +8,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const idq = s => esc(s).replace(/'/g, "\\'");
 const ERG = { interesse: 'Interested', nein: 'No', nicht_erreicht: 'Not reached', spaeter: 'Later' };
-const SPRACHE = () => (Z && Z.texte && Z.texte.sprache) || 'en-US';
+const SPRACHE = () => (Z && Z.texte && Z.texte.sprache) || 'de-DE';
 
 async function lade() { try { const r = await fetch('/api/zustand', { cache: 'no-store' }); Z = await r.json(); render(); } catch (e) { } }
 function sse() { const es = new EventSource('/api/ereignisse'); es.onmessage = () => lade(); es.onerror = () => { es.close(); setTimeout(sse, 2000); }; }
@@ -38,7 +38,7 @@ function heuteSatz() {
 /* ---------- Building blocks ---------- */
 function leadMeta(l) { return [l.branche, l.ort].filter(Boolean).map(esc).join(' · '); }
 function ergMarke(e) { return '<span class="erg ' + esc(e || '') + '"></span>' + esc(ERG[e] || e || ''); }
-function anlass(l) { return l.grund && l.grund !== 'New' ? '<span class="marker">' + esc(l.grund) + '</span>' : ''; }
+function anlass(l) { return l.grund && l.grund !== 'Neu' ? '<span class="marker">' + esc(l.grund) + '</span>' : ''; }
 function zuletzt(l) { return l.letzter ? 'Last ' + zeitKurz(l.letzter.zeit) + ': ' + esc(ERG[l.letzter.ergebnis] || l.letzter.ergebnis) + (l.letzter.diktat ? ' · “' + esc(l.letzter.diktat) + '”' : '') : ''; }
 /* Expander that keeps its open/closed state across redraws */
 const auf = {};

@@ -15,7 +15,9 @@
   <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSMicrophoneUsageDescription</key>
-  <string>Anrufe records your dictation after each call with the Mac microphone and transcribes it on this Mac.</string>
+  <string>Anrufe schreibt Ihr Diktat nach dem Anruf und, nach Einwilligung des Gesprächspartners, Ihre Seite des Gesprächs mit. Die Erkennung läuft auf diesem Mac.</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>Anrufe schreibt nach Einwilligung des Gesprächspartners mit, was die Telefon-App abspielt, um während des Anrufs Antworten vorzuschlagen. Die Erkennung läuft auf diesem Mac.</string>
   <key>NSAppTransportSecurity</key>
   <dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict>

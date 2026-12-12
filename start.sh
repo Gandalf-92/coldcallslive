@@ -19,6 +19,9 @@ if [[ ! -x ./hoeren || hoeren.swift -nt hoeren ]]; then
   echo "Building hoeren (mic -> transcript) ..."
   swiftc -O hoeren.swift -o hoeren
 fi
+if [[ ! -x ./pdftext || pdftext.swift -nt pdftext ]]; then
+  swiftc -O pdftext.swift -o pdftext 2>/dev/null || echo "pdftext could not be built: PDFs cannot be read in the setup screen."
+fi
 
 if [[ "$1" == "mikro" ]]; then
   echo "Speak now for 10 seconds ($SPRACHE). Devices:"; ./hoeren --liste
